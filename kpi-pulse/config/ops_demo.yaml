@@ -1,0 +1,56 @@
+# Same engine, same data source — completely different KPI lens.
+# This is the point of KPI Pulse: reporting is defined in config, not code.
+
+report:
+  title: "Bi-Weekly Operations Health Check"
+  period_days: 14
+  output_dir: "output"
+
+source:
+  type: csv
+  path: "data/sales_demo.csv"
+  date_column: "date"
+
+dimensions:
+  - channel
+
+kpis:
+  - name: order_volume
+    label: "Order Volume"
+    formula: "sum(orders)"
+    format: "{:,.0f}"
+    direction: higher_is_better
+    warn_change_pct: -8
+    alert_change_pct: -20
+
+  - name: daily_avg_orders
+    label: "Avg Daily Orders"
+    formula: "sum(orders) / 14"
+    format: "{:,.1f}"
+    direction: higher_is_better
+    warn_change_pct: -8
+    alert_change_pct: -20
+
+  - name: acquisition_efficiency
+    label: "New Customers per 100 Orders"
+    formula: "sum(new_customers) / sum(orders) * 100"
+    format: "{:.1f}"
+    direction: higher_is_better
+    warn_change_pct: -10
+    alert_change_pct: -30
+
+  - name: refund_exposure
+    label: "Refund Exposure"
+    formula: "sum(refunds)"
+    format: "${:,.0f}"
+    direction: lower_is_better
+    warn_change_pct: 20
+    alert_change_pct: 60
+
+anomaly_detection:
+  enabled: true
+  metric: "orders"
+  z_threshold: 2.5
+
+commentary:
+  mode: rules

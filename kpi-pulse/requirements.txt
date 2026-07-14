@@ -1,0 +1,10 @@
+pandas>=2.0
+numpy>=1.24
+PyYAML>=6.0
+
+# Optional: SQL sources
+# sqlalchemy>=2.0
+# pymysql>=1.1
+
+# Optional: LLM commentary
+# anthropic>=0.40
