@@ -200,7 +200,7 @@ def _detect_anomalies(
             recent = daily[daily.index >= window_start]
             for day, observed in recent.items():
                 # Weekday-matched baseline handles weekly seasonality
-                same_weekday = baseline[baseline.index.dayofweek == day.dayofweek]
+                same_weekday = baseline[baseline.index.day_of_week == day.day_of_week]
                 if len(same_weekday) < 4:
                     continue
                 mean, std = same_weekday.mean(), same_weekday.std()

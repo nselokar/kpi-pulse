@@ -20,12 +20,18 @@ from report_builder import render_markdown  # noqa: E402
 
 
 def main():
+    # Windows consoles and pipes default to cp1252, which cannot print the
+    # arrows and check marks below. Force UTF-8 (Python 3.7+).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(description="KPI Pulse — config-driven KPI reports")
     parser.add_argument("--config", required=True, help="Path to YAML config")
     parser.add_argument("--out", default=None, help="Override output file path")
     args = parser.parse_args()
 
-    with open(args.config) as f:
+    with open(args.config, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
     print(f"Loading data ({cfg['source'].get('type', 'csv')})...")
@@ -47,7 +53,7 @@ def main():
         if args.out
         else out_dir / f"kpi_report_{datetime.now().strftime('%Y%m%d_%H%M')}.md"
     )
-    out_path.write_text(report)
+    out_path.write_text(report, encoding="utf-8")
     print(f"✓ Report written to {out_path}")
 
 

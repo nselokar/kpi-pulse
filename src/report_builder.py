@@ -16,6 +16,9 @@ from kpi_engine import AnalysisResult
 
 STATUS_ICON = {"ok": "🟢", "warn": "🟡", "alert": "🔴"}
 
+# Override with ANTHROPIC_MODEL=<model id> to try another model.
+DEFAULT_MODEL = "claude-sonnet-5-5"
+
 
 # ---------------------------------------------------------------------------
 # Commentary
@@ -92,8 +95,11 @@ def _llm_commentary(result: AnalysisResult) -> str:
     }
 
     message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=600,
+        model=os.environ.get("ANTHROPIC_MODEL", DEFAULT_MODEL),
+        # Thinking is on by default and counts toward max_tokens; low effort
+        # keeps it short for a summary task while leaving room for the text.
+        max_tokens=4000,
+        extra_body={"output_config": {"effort": "low"}},
         messages=[
             {
                 "role": "user",
@@ -107,7 +113,12 @@ def _llm_commentary(result: AnalysisResult) -> str:
             }
         ],
     )
-    return "".join(block.text for block in message.content if block.type == "text")
+    if message.stop_reason == "refusal":
+        raise RuntimeError("model declined the commentary request")
+    text = "".join(block.text for block in message.content if block.type == "text")
+    if not text.strip():
+        raise RuntimeError(f"empty commentary (stop_reason={message.stop_reason})")
+    return text
 
 
 def build_commentary(result: AnalysisResult, mode: str = "auto") -> str:

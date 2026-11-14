@@ -7,4 +7,7 @@ PyYAML>=6.0
 # pymysql>=1.1
 
 # Optional: LLM commentary
-# anthropic>=0.40
+# anthropic>=2.8
+
+# Development
+pytest>=8.0

@@ -79,7 +79,8 @@ flag, and a spot in the commentary.
 - **Dimension breakdowns** — attribute movement to regions, channels, teams, etc.
 - **Dual commentary modes** — deterministic rule-based narrative out of the box;
   set `ANTHROPIC_API_KEY` and it upgrades to LLM-written executive commentary
-  with graceful fallback
+  with graceful fallback (default model `claude-sonnet-5-5`; override with
+  `ANTHROPIC_MODEL`)
 - **100% synthetic demo data** — the generator injects realistic anomalies
   (outage, refund spike, promo surge) so the detection has something to find
 
@@ -97,9 +98,20 @@ kpi-pulse/
 │   ├── loader.py            # CSV/SQL loading
 │   ├── kpi_engine.py        # formula evaluation, comparison, anomaly detection
 │   └── report_builder.py    # Markdown rendering + commentary (rules or LLM)
+├── tests/                   # pytest suite, offline, no API key needed
 └── examples/
     └── sample_report.md     # what the output looks like
 ```
+
+## Running tests
+
+```bash
+python -m pytest tests -q
+```
+
+Covers formula evaluation (including rejection of injected code), threshold
+status logic, period comparison, weekday-matched anomaly detection, and the
+LLM-to-rules commentary fallback.
 
 ## Roadmap
 
